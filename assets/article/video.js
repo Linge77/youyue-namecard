@@ -9,7 +9,7 @@ import {
 // 【免 VPN 免费云端接口配置】
 // 1. 当网站部署在腾讯云 EdgeOne Pages（免费版）打开时，会自动使用同源地址（免配置、免 VPN）！
 // 2. 若同事仍通过 github.io 打开，可将 EdgeOne Pages 分配的免费域名填到下方 DEFAULT_FREE_DOMESTIC_API_BASE，即可全员免 VPN。
-const DEFAULT_FREE_DOMESTIC_API_BASE = '';
+const DEFAULT_FREE_DOMESTIC_API_BASE = 'https://design.xn--4oqv14bendes8a.com';
 const LEGACY_VERCEL_API_BASE = 'https://youyue-video-api.vercel.app';
 const STORAGE_KEY = 'youyue_video_api_base';
 
