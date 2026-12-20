@@ -850,7 +850,42 @@ html[data-login-state='locked'] body{padding:0;background:#ffffff;}
 #articleView .pa-video-config-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
 #articleView .pa-video-config-row input { flex:1 1 190px; min-width:0; height:34px; padding:6px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-input); color:var(--text-main); font-size:12px; }
 #articleView .pa-video-config-row .pa-btn { min-height:34px; padding:6px 12px; }
-@media(max-width:860px) { #articleView .pa-video-grid { grid-template-columns:minmax(0,1fr); } }
+#articleView .pa-sub-section { margin-top:26px; padding-top:22px; border-top:1px solid var(--border-color); }
+#articleView .pa-sub-grid { display:grid; grid-template-columns:minmax(290px,1fr) minmax(360px,1.35fr); gap:18px; align-items:start; }
+#articleView .pa-sub-body { display:grid; gap:14px; padding:0 20px 20px; }
+#articleView .pa-sub-source-box { display:grid; gap:10px; padding:13px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--bg-inner); }
+#articleView .pa-sub-source-box strong { font-size:13px; color:var(--text-main); }
+#articleView .pa-sub-hint { margin:0; font-size:11.5px; color:var(--text-muted); line-height:1.6; }
+#articleView .pa-sub-dropzone { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:18px 14px; border:1.5px dashed var(--border-highlight); border-radius:10px; background:var(--bg-input); color:var(--text-muted); font-size:12px; text-align:center; cursor:pointer; transition:border-color .15s,background .15s; }
+#articleView .pa-sub-dropzone:hover,#articleView .pa-sub-dropzone.is-dragging { border-color:var(--accent-red); background:var(--ui-selected-bg); color:var(--text-main); }
+#articleView .pa-sub-dropzone strong { color:var(--text-main); font-size:13px; }
+#articleView .pa-sub-field { display:grid; gap:6px; font-size:12px; color:var(--text-muted); }
+#articleView .pa-sub-field select,#articleView .pa-sub-field input { width:100%; min-width:0; height:36px; padding:6px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-input); color:var(--text-main); font-size:12.5px; }
+#articleView .pa-sub-progress-wrap { display:grid; gap:6px; }
+#articleView .pa-sub-progress-wrap progress { width:100%; height:7px; accent-color:var(--accent-red); }
+#articleView .pa-sub-progress-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px; color:var(--text-muted); }
+#articleView .pa-sub-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:0 20px 14px; }
+#articleView .pa-sub-toolbar select { flex:1 1 180px; min-width:0; height:36px; padding:6px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-input); color:var(--text-main); font-size:12px; }
+#articleView .pa-sub-toolbar .pa-btn { min-height:36px; padding:7px 14px; margin:0; }
+#articleView .pa-sub-stage { padding:14px 20px; background:var(--ui-preview-bg); min-height:260px; max-height:460px; overflow:auto; border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color); }
+#articleView .pa-sub-list { display:grid; gap:10px; }
+#articleView .pa-sub-row { display:grid; gap:8px; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-panel); }
+#articleView .pa-sub-row-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#articleView .pa-sub-idx { font-size:11px; font-weight:600; color:var(--text-muted); min-width:20px; }
+#articleView .pa-sub-time { padding:2px 8px; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-inner); color:var(--text-main); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; cursor:pointer; }
+#articleView .pa-sub-time:hover { border-color:var(--accent-red); color:var(--accent-red); }
+#articleView .pa-sub-lang-tag { padding:1px 7px; border-radius:999px; background:var(--ui-selected-bg); border:1px solid var(--ui-selected-border); color:var(--accent-red); font-size:10px; }
+#articleView .pa-sub-del { margin-left:auto; width:24px; height:24px; border:0; border-radius:6px; background:transparent; color:var(--text-muted); font-size:15px; line-height:1; }
+#articleView .pa-sub-del:hover { background:var(--bg-inner); color:var(--accent-red); }
+#articleView .pa-sub-inputs { display:grid; gap:6px; }
+#articleView .pa-sub-input { width:100%; min-width:0; padding:8px 10px; border:1px solid var(--border-color); border-radius:7px; background:var(--bg-input); color:var(--text-main); font-size:13px; line-height:1.5; outline:none; }
+#articleView .pa-sub-input:focus { border-color:var(--accent-red); }
+#articleView .pa-sub-input.is-translated { border-color:var(--border-highlight); background:var(--bg-inner); }
+#articleView .pa-sub-export-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px 20px 18px; }
+#articleView .pa-sub-export-bar select { height:36px; padding:6px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-input); color:var(--text-main); font-size:12px; }
+#articleView .pa-sub-export-bar .pa-btn { min-height:36px; padding:7px 13px; margin:0; }
+#articleView .pa-sub-cfg-grid { display:grid; gap:9px; margin-top:10px; }
+@media(max-width:860px) { #articleView .pa-video-grid,#articleView .pa-sub-grid { grid-template-columns:minmax(0,1fr); } }
 @media(prefers-reduced-motion:reduce) { #articleView * { transition:none!important; animation:none!important; } }
 
 /* Outer chrome only. The approved mockups mount inside #mk-root's Shadow DOM. */
@@ -1383,9 +1418,9 @@ THE SOFTWARE.
         </details>
         <details class="pa-video-config">
           <summary>⚙️ 解析服务接口设置</summary>
-          <p style="margin:6px 0 0;">默认已连接云端解析服务（<code>https://youyue-video-api.vercel.app</code>），全员可直接在线使用；如需切换至本地或私有服务器，可在此修改并保存。</p>
+          <p style="margin:6px 0 0;">部署在腾讯云 EdgeOne Pages 免费版打开时会自动免 VPN 直连同源接口；若通过 GitHub Pages 打开，可在此填入免费 EdgeOne 地址或本地接口地址并保存。</p>
           <div class="pa-video-config-row">
-            <input type="url" id="pa-video-api-input" placeholder="https://youyue-video-api.vercel.app" autocomplete="off">
+            <input type="url" id="pa-video-api-input" placeholder="https://你的免费EdgeOne地址" autocomplete="off">
             <button type="button" id="pa-video-api-save" class="pa-btn">保存地址</button>
             <button type="button" id="pa-video-api-reset" class="pa-btn">恢复默认</button>
           </div>
@@ -1406,10 +1441,127 @@ THE SOFTWARE.
         </div>
         <div id="pa-video-actions" class="pa-video-actions" hidden>
           <a id="pa-video-download" href="#" class="pa-btn pa-primary" download>下载无水印视频 (MP4) <span>↓</span></a>
+          <button type="button" id="pa-video-to-sub" class="pa-btn" hidden>🎙️ 提取中/粤语字幕</button>
           <button type="button" id="pa-video-copy-url" class="pa-btn">复制无水印直链</button>
         </div>
       </section>
     </div>
+
+    <section id="pa-sub-panel" class="pa-sub-section" aria-labelledby="pa-sub-heading">
+      <header class="pa-heading-row">
+        <h2 id="pa-sub-heading" class="pa-tool-heading">中文 / 粤语 字幕提取与翻译导出</h2>
+        <div class="pa-video-badges">
+          <span class="pa-video-badge is-ready">开源 SenseVoiceSmall · 免费</span>
+          <span class="pa-video-badge is-ready">普通话 + 粤语精准识别</span>
+          <span class="pa-video-badge is-ready">SRT / VTT / TXT</span>
+          <span id="pa-sub-engine-badge" class="pa-video-badge">检测开源引擎…</span>
+        </div>
+      </header>
+      <div class="pa-sub-grid">
+        <section class="pa-panel" aria-label="选择视频或音频提取字幕">
+          <div class="pa-panel-heading">
+            <h2>音视频来源</h2>
+            <span class="pa-count">本机提取音轨 · 免传大视频</span>
+          </div>
+          <div class="pa-sub-body">
+            <div class="pa-sub-source-box">
+              <strong>方式一 · 直接提取上方已解析视频</strong>
+              <p id="pa-sub-parsed-hint" class="pa-sub-hint">请先在上方解析视频，或直接下方拖入本地视频/音频</p>
+              <button type="button" id="pa-sub-start-parsed" class="pa-btn pa-primary" disabled>🎙️ 提取上方视频中/粤语字幕</button>
+            </div>
+            <div class="pa-sub-source-box">
+              <strong>方式二 · 上传本地视频或音频</strong>
+              <label id="pa-sub-dropzone" class="pa-sub-dropzone" for="pa-sub-file">
+                <strong>点击选择或拖入视频 / 音频</strong>
+                <span>支持 MP4 / MOV / WEBM / MP3 / M4A / WAV（浏览器自动提取轻量化音轨）</span>
+              </label>
+              <input id="pa-sub-file" type="file" accept="video/*,audio/*,.mp4,.mov,.webm,.mkv,.mp3,.m4a,.wav,.ogg" hidden>
+              <p id="pa-sub-file-name" class="pa-sub-hint">尚未选择本地文件</p>
+              <button type="button" id="pa-sub-start-file" class="pa-btn" disabled>开始识别本地文件字幕</button>
+            </div>
+            <label class="pa-sub-field" for="pa-sub-auto-mode">
+              <span>识别完成后自动整理 / 翻译（基于免费开源 Qwen3-8B）</span>
+              <select id="pa-sub-auto-mode">
+                <option value="none" selected>仅保留原声识别字幕（识别最快，之后可随时一键翻译）</option>
+                <option value="to_mandarin">自动把粤语口语翻译/整理为【标准书面中文】</option>
+                <option value="to_cantonese_hans">自动校对整理为【地道简体粤语】</option>
+                <option value="to_cantonese_hant">自动校对整理为【地道繁体粤语（港粤规范）】</option>
+                <option value="polish_zh">仅做原语种标点断句与错字校对</option>
+                <option value="to_en">自动翻译为【英文字幕】</option>
+              </select>
+            </label>
+            <div id="pa-sub-progress-wrap" class="pa-sub-progress-wrap" hidden>
+              <div class="pa-sub-progress-meta">
+                <span id="pa-sub-progress-text">准备中…</span>
+                <button type="button" id="pa-sub-cancel" class="pa-text-button" hidden>停止识别</button>
+              </div>
+              <progress id="pa-sub-progress" max="100" value="0"></progress>
+            </div>
+            <div id="pa-sub-status" class="pa-video-alert" role="status" aria-live="polite" hidden></div>
+          </div>
+          <details id="pa-sub-settings" class="pa-video-config">
+            <summary>⚙️ 免费开源字幕引擎设置（国内免 VPN 直连）</summary>
+            <p style="margin:6px 0 0;">使用阿里开源 <code>FunAudioLLM/SenseVoiceSmall</code>（中文/粤语）与 <code>Qwen/Qwen3-8B</code>，在硅基流动（<a href="https://cloud.siliconflow.cn" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">cloud.siliconflow.cn</a>）均提供<strong>免费额度且国内免 VPN 直连</strong>。管理员在 EdgeOne 环境变量配置 <code>SILICONFLOW_API_KEY</code> 后全员免填；也可在此填个人免费 Key 或自建开源接口直接浏览器直连：</p>
+            <div class="pa-sub-cfg-grid">
+              <label class="pa-sub-field" for="pa-sub-api-key">
+                <span>免费 API Key（留空则自动使用团队云端配置）</span>
+                <input type="password" id="pa-sub-api-key" placeholder="sk-xxxxxxxxxxxxxxxx（可选，仅保存在当前浏览器）" autocomplete="off">
+              </label>
+              <label class="pa-sub-field" for="pa-sub-api-base">
+                <span>OpenAI 兼容接口地址（默认国内硅基流动）</span>
+                <input type="url" id="pa-sub-api-base" placeholder="https://api.siliconflow.cn/v1" autocomplete="off">
+              </label>
+              <div class="pa-video-config-row">
+                <input type="text" id="pa-sub-asr-model" placeholder="FunAudioLLM/SenseVoiceSmall" aria-label="开源语音识别模型">
+                <input type="text" id="pa-sub-llm-model" placeholder="Qwen/Qwen3-8B" aria-label="开源翻译整理模型">
+              </div>
+              <div class="pa-video-config-row">
+                <button type="button" id="pa-sub-cfg-save" class="pa-btn">保存开源引擎设置</button>
+                <button type="button" id="pa-sub-cfg-reset" class="pa-btn">恢复默认</button>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="pa-panel" aria-label="字幕时间轴与导出">
+          <div class="pa-panel-heading">
+            <h2>字幕校对与翻译导出</h2>
+            <span id="pa-sub-count" class="pa-count">等待提取</span>
+          </div>
+          <div class="pa-sub-toolbar">
+            <select id="pa-sub-translate-mode" aria-label="选择字幕整理或翻译模式">
+              <option value="to_mandarin" selected>粤语口语 → 标准书面中文（推荐）</option>
+              <option value="to_cantonese_hans">整理为地道简体粤语</option>
+              <option value="to_cantonese_hant">整理为地道繁体粤语（港粤规范）</option>
+              <option value="polish_zh">原语种标点与错别字校对</option>
+              <option value="to_en">中 / 粤 → 英文字幕</option>
+            </select>
+            <button type="button" id="pa-sub-translate-btn" class="pa-btn" disabled>✨ 一键翻译 / 整理</button>
+          </div>
+          <div class="pa-sub-stage">
+            <div id="pa-sub-empty" class="pa-video-empty">
+              在左侧选择「上方已解析视频」或「本地视频/音频」开始识别后，<br>
+              这里会按说话停顿自动生成带精确时间轴的中文/粤语字幕。<br>
+              支持逐条修改错字、点击时间戳定位播放、一键粤语转书面中文，并导出 SRT 给剪映使用。
+            </div>
+            <div id="pa-sub-list" class="pa-sub-list" hidden></div>
+          </div>
+          <div class="pa-sub-export-bar">
+            <select id="pa-sub-export-track" aria-label="导出字幕内容选择">
+              <option value="auto" selected>导出内容：自动（有译文则导译文）</option>
+              <option value="original">导出内容：仅原声识别字幕</option>
+              <option value="translated">导出内容：仅译文 / 整理后字幕</option>
+              <option value="bilingual">导出内容：双语字幕（上原文下译文）</option>
+            </select>
+            <button type="button" id="pa-sub-export-srt" class="pa-btn pa-primary" disabled>导出 .SRT（剪映/PR）</button>
+            <button type="button" id="pa-sub-export-vtt" class="pa-btn" disabled>导出 .VTT</button>
+            <button type="button" id="pa-sub-export-txt" class="pa-btn" disabled>导出 .TXT</button>
+            <button type="button" id="pa-sub-copy-all" class="pa-btn" disabled>复制全文</button>
+            <button type="button" id="pa-sub-clear-list" class="pa-text-button" disabled>清空</button>
+          </div>
+        </section>
+      </div>
+    </section>
     <dialog id="pa-video-channels-dialog" class="pa-dialog" aria-labelledby="pa-video-channels-title">
       <div class="pa-dialog-heading">
         <h2 id="pa-video-channels-title">微信视频号下载指引</h2>
@@ -2694,7 +2846,7 @@ var currentSiteTool='visual',watermarkModule=null,watermarkModulePromise=null;
 var articleModule=null,articleModulePromise=null;
 function loadArticleTool(){
   if(articleModule)return Promise.resolve(articleModule);
-  if(!articleModulePromise)articleModulePromise=import(new URL((window.ARTICLE_MODULE_BASE||'assets/article/')+'app.js?v=20261122-1',document.baseURI).href).then(function(module){articleModule=module;return module;}).catch(function(error){articleModulePromise=null;throw error;});
+  if(!articleModulePromise)articleModulePromise=import(new URL((window.ARTICLE_MODULE_BASE||'assets/article/')+'app.js?v=20261220-1',document.baseURI).href).then(function(module){articleModule=module;return module;}).catch(function(error){articleModulePromise=null;throw error;});
   return articleModulePromise;
 }
 async function loadWatermarkTool(){

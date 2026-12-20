@@ -1,27 +1,57 @@
-/* Youyue Media Studio: Video watermark-free extraction panel */
+/* Youyue Media Studio: Video watermark-free extraction + Mandarin/Cantonese subtitle handoff */
+import {
+  initSubtitleModule,
+  notifyParsedVideoChanged,
+  refreshCloudSubtitleStatus,
+  triggerFromParsedVideo,
+} from './subtitle.js?v=20261220-1';
 
-// 默认使用已部署好的 Vercel 云端解析服务，全员打开网页即可直接使用：
-const DEFAULT_CLOUD_API_BASE = 'https://youyue-video-api.vercel.app';
+// 【免 VPN 免费云端接口配置】
+// 1. 当网站部署在腾讯云 EdgeOne Pages（免费版）打开时，会自动使用同源地址（免配置、免 VPN）！
+// 2. 若同事仍通过 github.io 打开，可将 EdgeOne Pages 分配的免费域名填到下方 DEFAULT_FREE_DOMESTIC_API_BASE，即可全员免 VPN。
+const DEFAULT_FREE_DOMESTIC_API_BASE = '';
+const LEGACY_VERCEL_API_BASE = 'https://youyue-video-api.vercel.app';
 const STORAGE_KEY = 'youyue_video_api_base';
 
 const get = name => document.getElementById('pa-video-' + name);
 
 let bound = false;
 let currentVideoUrl = '';
+let currentParsedVideo = null;
 
 function isLocalHost() {
   const host = window.location.hostname;
   return window.location.protocol === 'file:' || host === '127.0.0.1' || host === 'localhost';
 }
 
+function isGithubPagesHost() {
+  const host = (window.location.hostname || '').toLowerCase();
+  return host.endsWith('.github.io') || host === 'github.io';
+}
+
+function getDefaultApiBase() {
+  if (DEFAULT_FREE_DOMESTIC_API_BASE) {
+    return DEFAULT_FREE_DOMESTIC_API_BASE.replace(/\/+$/, '');
+  }
+  // 部署在腾讯云 EdgeOne Pages 或自有域名时，直接走同源 Edge Functions，零配置免 VPN
+  if (!isLocalHost() && !isGithubPagesHost() && window.location.origin && window.location.origin.startsWith('http')) {
+    return window.location.origin.replace(/\/+$/, '');
+  }
+  if (isLocalHost()) {
+    if (window.location.port === '8000' || window.location.port === '8088') {
+      return window.location.origin.replace(/\/+$/, '');
+    }
+    return 'http://127.0.0.1:8000';
+  }
+  return LEGACY_VERCEL_API_BASE.replace(/\/+$/, '');
+}
+
 function getApiBase() {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved && saved.trim()) return saved.trim().replace(/\/+$/, '');
-  } catch (e) {}
-  if (DEFAULT_CLOUD_API_BASE) return DEFAULT_CLOUD_API_BASE.replace(/\/+$/, '');
-  if (isLocalHost()) return 'http://127.0.0.1:8000';
-  return 'http://127.0.0.1:8000';
+  } catch (_) {}
+  return getDefaultApiBase();
 }
 
 function setApiBase(val) {
@@ -29,7 +59,7 @@ function setApiBase(val) {
   try {
     if (clean) window.localStorage.setItem(STORAGE_KEY, clean);
     else window.localStorage.removeItem(STORAGE_KEY);
-  } catch (e) {}
+  } catch (_) {}
 }
 
 function showStatus(msg, type = 'info') {
@@ -82,6 +112,8 @@ function resetPreview() {
     titleEl.textContent = '';
   }
   currentVideoUrl = '';
+  currentParsedVideo = null;
+  notifyParsedVideoChanged();
 }
 
 function renderResult(data, apiBase) {
@@ -94,6 +126,7 @@ function renderResult(data, apiBase) {
   const titleEl = get('result-title');
   const downloadBtn = get('download');
   const copyBtn = get('copy-url');
+  const toSubBtn = get('to-sub');
 
   if (empty) empty.hidden = true;
   if (meta) {
@@ -108,12 +141,18 @@ function renderResult(data, apiBase) {
   if (data.tip) {
     showStatus(data.tip, 'info');
   } else {
-    showStatus('解析成功！可直接在右侧预览或下载无水印原文件。', 'success');
+    showStatus('解析成功！可直接在右侧预览、下载无水印原文件，或一键提取中文/粤语字幕。', 'success');
   }
 
   currentVideoUrl = data.video_url || '';
 
   if (data.is_video && data.video_url) {
+    currentParsedVideo = {
+      videoUrl: data.video_url,
+      downloadUrl: data.download_url || '',
+      title: data.title || '无标题视频',
+      platform: data.platform || '',
+    };
     if (gallery) gallery.hidden = true;
     if (videoWrap) videoWrap.hidden = false;
     if (player) {
@@ -128,7 +167,9 @@ function renderResult(data, apiBase) {
       downloadBtn.hidden = false;
     }
     if (copyBtn) copyBtn.hidden = false;
+    if (toSubBtn) toSubBtn.hidden = false;
   } else if (data.images && data.images.length > 0) {
+    currentParsedVideo = null;
     if (videoWrap) videoWrap.hidden = true;
     if (player) {
       player.pause();
@@ -157,6 +198,8 @@ function renderResult(data, apiBase) {
     }
     if (actions) actions.hidden = true;
   }
+
+  notifyParsedVideoChanged();
 }
 
 // 视频号电脑端辅助下载工具地址（如需换成公司网盘链接，改这里即可）：
@@ -210,10 +253,24 @@ async function handleExtract() {
     renderResult(data, apiBase);
   } catch (err) {
     resetPreview();
-    showStatus(`连接解析服务失败：${err.message}\n当前解析接口（${apiBase}）暂时无法连通，请检查网络连接或在下方「解析服务接口设置」中确认接口地址。`, 'error');
+    const isVercel = apiBase.includes('.vercel.app');
+    const extraHint = isVercel
+      ? '\n提示：当前接口使用了 *.vercel.app 默认域名，国内不开 VPN 会被运营商拦截。建议将本仓库免费部署到「腾讯云 EdgeOne Pages」后访问新网址，或把免费 EdgeOne 接口地址填到下方「解析服务接口设置」中即可彻底免 VPN。'
+      : '\n请检查网络连接或在下方「解析服务接口设置」中确认接口地址。';
+    showStatus(`连接解析服务失败：${err.message}\n当前解析接口（${apiBase}）暂时无法连通。${extraHint}`, 'error');
   } finally {
     setLoading(false);
   }
+}
+
+function seekVideoPlayer(seconds) {
+  const player = get('player');
+  if (!player || !player.src) return;
+  try {
+    player.currentTime = Math.max(0, Number(seconds) || 0);
+    const p = player.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
 }
 
 function bindEvents() {
@@ -225,6 +282,7 @@ function bindEvents() {
   const clearBtn = get('clear');
   const submitBtn = get('submit');
   const copyBtn = get('copy-url');
+  const toSubBtn = get('to-sub');
   const apiInput = get('api-input');
   const apiSave = get('api-save');
   const apiReset = get('api-reset');
@@ -238,18 +296,9 @@ function bindEvents() {
     channelsLink.href = CHANNELS_TOOL_URL;
   }
 
-  if (channelsBtn) {
-    channelsBtn.addEventListener('click', openChannelsDialog);
-  }
-
-  if (channelsClose) {
-    channelsClose.addEventListener('click', closeChannelsDialog);
-  }
-
-  if (channelsOk) {
-    channelsOk.addEventListener('click', closeChannelsDialog);
-  }
-
+  if (channelsBtn) channelsBtn.addEventListener('click', openChannelsDialog);
+  if (channelsClose) channelsClose.addEventListener('click', closeChannelsDialog);
+  if (channelsOk) channelsOk.addEventListener('click', closeChannelsDialog);
   if (channelsDialog) {
     channelsDialog.addEventListener('click', e => {
       if (e.target === channelsDialog) closeChannelsDialog();
@@ -265,6 +314,7 @@ function bindEvents() {
       const val = apiInput ? apiInput.value : '';
       setApiBase(val);
       if (apiInput) apiInput.value = getApiBase();
+      refreshCloudSubtitleStatus();
       showStatus(`解析服务地址已保存为：${getApiBase()}`, 'success');
     });
   }
@@ -273,6 +323,7 @@ function bindEvents() {
     apiReset.addEventListener('click', () => {
       setApiBase('');
       if (apiInput) apiInput.value = getApiBase();
+      refreshCloudSubtitleStatus();
       showStatus(`已恢复默认解析服务地址：${getApiBase()}`, 'info');
     });
   }
@@ -287,7 +338,7 @@ function bindEvents() {
         } else {
           showStatus('剪贴板中暂无文本内容。', 'info');
         }
-      } catch (e) {
+      } catch (_) {
         showStatus('浏览器未授予剪贴板读取权限，请在输入框内按 Ctrl+V / Command+V 手动粘贴。', 'error');
       }
     });
@@ -304,9 +355,7 @@ function bindEvents() {
     });
   }
 
-  if (submitBtn) {
-    submitBtn.addEventListener('click', handleExtract);
-  }
+  if (submitBtn) submitBtn.addEventListener('click', handleExtract);
 
   if (input) {
     input.addEventListener('keydown', e => {
@@ -322,7 +371,7 @@ function bindEvents() {
       try {
         await navigator.clipboard.writeText(currentVideoUrl);
         showStatus('无水印视频直链已复制到剪贴板！', 'success');
-      } catch (e) {
+      } catch (_) {
         const temp = document.createElement('input');
         temp.value = currentVideoUrl;
         document.body.appendChild(temp);
@@ -333,9 +382,18 @@ function bindEvents() {
       }
     });
   }
+
+  if (toSubBtn) {
+    toSubBtn.addEventListener('click', () => triggerFromParsedVideo());
+  }
 }
 
 export function activateVideo() {
   bindEvents();
+  initSubtitleModule({
+    getBackendBase: getApiBase,
+    getParsedVideo: () => currentParsedVideo,
+    onSeekVideo: seekVideoPlayer,
+  });
   return Promise.resolve();
 }
