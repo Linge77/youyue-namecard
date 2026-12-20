@@ -1,6 +1,6 @@
 /* EdgeOne Pages Edge Function: POST /api/transcribe
    转发音频分句到国内免费开源语音大模型 FunAudioLLM/SenseVoiceSmall（支持普通话+粤语）。
-   管理员在 EdgeOne 环境变量配置 SILICONFLOW_API_KEY 后，全员免 VPN、免配置、0 元使用。 */
+   采用原始 multipart/form-data 二进制透传（兼支持手动 RFC7578 封装），避免边缘运行时 FormData 二次封装异常。 */
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -42,6 +42,28 @@ function sanitizeApiBase(rawBase) {
   }
 }
 
+function buildManualMultipart(fileBytes, filename, mimeType, modelName) {
+  const boundary = '----YouyueEdgeBoundary' + Math.random().toString(36).slice(2, 12);
+  const enc = new TextEncoder();
+  const part1Header = enc.encode(
+    `--${boundary}\r\n` +
+      `Content-Disposition: form-data; name="file"; filename="${filename}"\r\n` +
+      `Content-Type: ${mimeType}\r\n\r\n`
+  );
+  const part2 = enc.encode(
+    `\r\n--${boundary}\r\n` +
+      `Content-Disposition: form-data; name="model"\r\n\r\n` +
+      `${modelName}\r\n` +
+      `--${boundary}--\r\n`
+  );
+  const fileArr = new Uint8Array(fileBytes);
+  const body = new Uint8Array(part1Header.byteLength + fileArr.byteLength + part2.byteLength);
+  body.set(part1Header, 0);
+  body.set(fileArr, part1Header.byteLength);
+  body.set(part2, part1Header.byteLength + fileArr.byteLength);
+  return { body, contentType: `multipart/form-data; boundary=${boundary}` };
+}
+
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
@@ -68,30 +90,37 @@ export async function onRequestPost(context) {
   }
 
   try {
-    const incoming = await req.formData();
-    const file = incoming.get('file');
-    if (!file) {
-      return jsonResp({ success: false, detail: '缺少音频文件参数 file' }, 400);
-    }
-
-    const model =
-      String(incoming.get('model') || '').trim() ||
-      (env.SILICONFLOW_ASR_MODEL || 'FunAudioLLM/SenseVoiceSmall');
+    const defaultModel = env.SILICONFLOW_ASR_MODEL || 'FunAudioLLM/SenseVoiceSmall';
     const apiBase = sanitizeApiBase(
       req.headers.get('x-api-base') || env.SILICONFLOW_API_BASE || 'https://api.siliconflow.cn/v1'
     );
 
-    const outForm = new FormData();
-    outForm.append('file', file, file.name || 'segment.wav');
-    outForm.append('model', model);
+    const incomingCT = req.headers.get('content-type') || '';
+    const rawBuf = await req.arrayBuffer();
+    if (!rawBuf || rawBuf.byteLength === 0) {
+      return jsonResp({ success: false, detail: '上传的音频数据为空' }, 400);
+    }
+
+    let sendBody;
+    let sendCT;
+    if (incomingCT.toLowerCase().includes('multipart/form-data')) {
+      // 原样透传浏览器生成的 multipart/form-data 字节流与 boundary，彻底规避边缘运行时 FormData 重序列化问题
+      sendBody = rawBuf;
+      sendCT = incomingCT;
+    } else {
+      const built = buildManualMultipart(rawBuf, 'segment.wav', incomingCT || 'audio/wav', defaultModel);
+      sendBody = built.body;
+      sendCT = built.contentType;
+    }
 
     const upstream = await fetch(`${apiBase}/audio/transcriptions`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
+        'Content-Type': sendCT,
         Accept: 'application/json',
       },
-      body: outForm,
+      body: sendBody,
     });
 
     const rawBody = await upstream.text();
@@ -119,7 +148,7 @@ export async function onRequestPost(context) {
       text,
       raw_text: rawText,
       detected_lang: detectedLang,
-      model,
+      model: defaultModel,
     });
   } catch (e) {
     return jsonResp(
