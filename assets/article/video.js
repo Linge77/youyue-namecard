@@ -4,7 +4,7 @@ import {
   notifyParsedVideoChanged,
   refreshCloudSubtitleStatus,
   triggerFromParsedVideo,
-} from './subtitle.js?v=20261220-1';
+} from './subtitle.js?v=20261220-3';
 
 // 【免 VPN 免费云端接口配置】
 // 1. 当网站部署在腾讯云 EdgeOne Pages（免费版）打开时，会自动使用同源地址（免配置、免 VPN）！
